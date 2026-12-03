@@ -17,21 +17,28 @@
 }
 
 .dear-pune,
-.dear-pune * {
+.dear-pune *,
+.coming-soon,
+.coming-soon * {
   font-family: Georgia, "Times New Roman", serif;
 }
 
 .dear-pune .poster-serif,
-.dear-pune .poster-serif * {
+.dear-pune .poster-serif *,
+.coming-soon .poster-serif,
+.coming-soon .poster-serif * {
   font-family: Fraunces, Georgia, "Times New Roman", serif;
 }
 
 .dear-pune .ui,
-.dear-pune .ui * {
+.dear-pune .ui *,
+.coming-soon .ui,
+.coming-soon .ui * {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-.dear-pune .ui .poster-serif {
+.dear-pune .ui .poster-serif,
+.coming-soon .ui .poster-serif {
   font-family: Fraunces, Georgia, "Times New Roman", serif;
 }
 
@@ -67,6 +74,21 @@
 @media (min-width: 768px) {
   .contact-offset {
     margin-top: var(--site-header, 84px);
+  }
+}
+
+@keyframes coming-soon-zoom {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.08); }
+}
+
+.coming-soon-ken-burns {
+  animation: coming-soon-zoom 22s ease-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coming-soon-ken-burns {
+    animation: none;
   }
 }
 

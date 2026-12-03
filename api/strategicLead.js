@@ -90,6 +90,7 @@ function failedSave(body) {
 
 export async function createStrategicLead(input) {
   if (input?.form === "contact") return createContactLead(input);
+  if (input?.form === "coming-soon") return createComingSoonLead(input);
 
   const name = String(input?.name ?? "")
     .trim()
@@ -168,6 +169,45 @@ export async function createContactLead(input) {
   });
   if (saved.success) {
     return { status: 200, success: true, message: "Message sent successfully!" };
+  }
+  return saved;
+}
+
+export async function createComingSoonLead(input) {
+  const name = String(input?.name ?? "")
+    .trim()
+    .replace(/\s+/g, " ");
+  const mobile = String(input?.mobile ?? "").replace(/\D/g, "");
+  const email = String(input?.email ?? "").trim();
+  const consent = input?.consent === true || input?.consent === "true";
+
+  if (!name || name.length > 80) {
+    return { status: 400, success: false, message: "Please enter your name." };
+  }
+  if (!/^[6-9]\d{9}$/.test(mobile)) {
+    return { status: 400, success: false, message: "Enter a valid 10-digit mobile number." };
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) {
+    return { status: 400, success: false, message: "Enter a valid email address." };
+  }
+  if (!consent) {
+    return { status: 400, success: false, message: "Please tick the box to agree to be contacted." };
+  }
+
+  const saved = await saveLead({
+    name,
+    mobile,
+    email,
+    company: "",
+    location: "Pune",
+    comments: "Website enquiry (Coming Soon). Consented to be contacted.",
+    source: "Website",
+    sourceName: "Website The Hidden Forest",
+    sourceDescription: "/ Website The Hidden Forest / 01/10/2026 / 31/03/2027",
+    project: "Swastik Vantara",
+  });
+  if (!saved.success && saved.message === "Something went wrong. Please try again.") {
+    return { ...saved, message: "Could not save your enquiry. Please try again." };
   }
   return saved;
 }

@@ -24,7 +24,9 @@ export async function submitLead(fields) {
     consent: fields.consent === "true" ? "Yes" : "No",
     form: fields.source || "",
     page: window.location.href,
-    _subject: `The Hidden Forest — new enquiry from ${fields.name || "website"}`,
+    _subject:
+      fields.subject ||
+      `The Hidden Forest — new enquiry from ${fields.name || "website"}`,
     _template: "table",
     _captcha: "false",
   };
@@ -50,6 +52,7 @@ export async function submitLead(fields) {
       Accept: "application/json",
     },
     body: JSON.stringify({
+      ...(fields.form ? { form: fields.form } : {}),
       name: fields.name || "",
       mobile: fields.mobile || "",
       email: fields.email || "",

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { logo } from "../assets/images";
 import { navLinks, solidHeaderPaths } from "../data";
+import { getComingSoonHeaderBg, isComingSoonPath } from "../lib/comingSoonPath";
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -9,6 +10,8 @@ export default function Header() {
   const { pathname } = useLocation();
   const solid = solidHeaderPaths.includes(pathname);
   const forestPage = pathname === "/dear-pune" || pathname.startsWith("/dear-pune/");
+  const comingSoonPage = isComingSoonPath(pathname);
+  const minimalHeader = forestPage || comingSoonPage;
 
   useLayoutEffect(() => {
     const node = document.querySelector("header");
@@ -46,11 +49,13 @@ export default function Header() {
 
   const backgroundColor = forestPage
     ? "#071b13"
-    : solid
-      ? "#6A2915"
-      : scrolled
-        ? "rgba(38,15,1,0.65)"
-        : "transparent";
+    : comingSoonPage
+      ? getComingSoonHeaderBg(pathname)
+      : solid
+        ? "#6A2915"
+        : scrolled
+          ? "rgba(38,15,1,0.65)"
+          : "transparent";
 
   return (
     <>
@@ -58,7 +63,7 @@ export default function Header() {
         className="fixed top-0 left-0 w-full z-50 transition-all duration-300"
         style={{ backgroundColor }}
       >
-        {forestPage ? (
+        {minimalHeader ? (
           <nav className="flex items-center justify-center px-4 py-3 md:py-5">
             <button
               type="button"
@@ -131,7 +136,7 @@ export default function Header() {
         )}
       </header>
 
-      {!forestPage && <div
+      {!minimalHeader && <div
         className={`fixed inset-0 bg-[#6A2915] z-40 md:hidden transition-transform duration-300 ${open ? "translate-x-0" : "translate-x-full"}`}
       >
         <div className="flex flex-col items-center justify-center h-full gap-8 px-6">
