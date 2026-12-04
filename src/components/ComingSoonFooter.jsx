@@ -40,22 +40,22 @@ export default function ComingSoonFooter({ variant = "forest" }) {
   const theme = variants[variant] || variants.forest;
 
   return (
-    <footer className={`border-t px-5 py-10 sm:px-[5vw] sm:py-12 xl:px-[76px] ${theme.footer}`}>
-      <div className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
+    <footer className={`border-t px-5 py-9 sm:px-[5vw] sm:py-12 xl:px-[76px] ${theme.footer}`}>
+      <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:text-left">
         <button
           type="button"
           aria-label="Back to top"
           onClick={() => window.scrollTo({ top: 0, left: 0, behavior: "smooth" })}
           className="inline-block cursor-pointer"
         >
-          <img src={logo} alt="Swastik Realty Group" className="h-14 w-auto sm:h-16" />
+          <img src={logo} alt="Swastik Realty Group" className="h-12 w-auto sm:h-16" />
         </button>
-        <p className={`poster-serif text-[clamp(28px,3.1vw,42px)] font-normal italic leading-none tracking-[-0.02em] ${theme.quote}`}>
+        <p className={`poster-serif text-[clamp(22px,3.1vw,42px)] font-normal italic leading-tight tracking-[-0.02em] ${theme.quote}`}>
           With love, to a city called Pune.
         </p>
       </div>
-      <div className={`my-8 h-px ${theme.divider}`} />
-      <div className={`ui flex flex-col gap-3 text-[12px] leading-relaxed min-[851px]:flex-row min-[851px]:items-center min-[851px]:justify-between ${theme.meta}`}>
+      <div className={`my-6 h-px sm:my-8 ${theme.divider}`} />
+      <div className={`ui flex flex-col items-center gap-2.5 text-center text-[12px] leading-relaxed min-[851px]:flex-row min-[851px]:items-center min-[851px]:justify-between min-[851px]:text-left ${theme.meta}`}>
         <p className="shrink-0">© 2026 Swastik Realty Group. All rights reserved.</p>
         <p className="flex flex-col gap-1 min-[851px]:flex-row min-[851px]:gap-4">
           <span className={theme.strong}>Codename: The Hidden Forest · Coming Soon</span>

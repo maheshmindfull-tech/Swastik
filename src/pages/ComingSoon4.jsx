@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { cubicBezier, motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import forestValley from "../assets/coming-soon-forest-hero.jpg";
 import gateHero from "../assets/coming-soon-gate-hero.jpg";
@@ -7,7 +7,6 @@ import collageImage from "../assets/hidden-forest-collage.jpg";
 import ComingSoonFooter from "../components/ComingSoonFooter";
 import ComingSoonForm from "../components/ComingSoonForm";
 import useSeo from "../hooks/useSeo";
-import { playDoorClose, playDoorOpen, unlockDoorAudio } from "../lib/doorSound";
 import { pageGraph } from "../seo";
 
 const description =
@@ -284,32 +283,6 @@ export default function ComingSoon4() {
   const reducedMotion = useReducedMotion();
   const stageRef = useRef(null);
   const [ctaHovered, setCtaHovered] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const soundEnabledRef = useRef(true);
-  const gate1OpenRef = useRef(false);
-  const gate2OpenRef = useRef(false);
-  const lastOpenAtRef = useRef(0);
-  const lastCloseAtRef = useRef(0);
-
-  useEffect(() => {
-    soundEnabledRef.current = soundEnabled;
-  }, [soundEnabled]);
-
-  useEffect(() => {
-    const unlock = () => {
-      if (soundEnabledRef.current) unlockDoorAudio();
-    };
-    window.addEventListener("pointerdown", unlock, { passive: true });
-    window.addEventListener("touchstart", unlock, { passive: true });
-    window.addEventListener("keydown", unlock, { passive: true });
-    window.addEventListener("wheel", unlock, { passive: true });
-    return () => {
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("touchstart", unlock);
-      window.removeEventListener("keydown", unlock);
-      window.removeEventListener("wheel", unlock);
-    };
-  }, []);
 
   const { scrollYProgress: pageProgress } = useScroll();
   const smoothPageProgress = useSpring(pageProgress, {
@@ -333,48 +306,6 @@ export default function ComingSoon4() {
   const pillarsY = useTransform(smoothStage, [0.56, 0.94], [18, 0], { ease: silkyEase });
   const pillarsOpacity = useTransform(smoothStage, [0.56, 0.94], [0.35, 1], { ease: silkyEase });
 
-  // Trigger realistic door open / close audio on Gate 01 & Gate 02 scroll transitions
-  useEffect(() => {
-    if (reducedMotion) return undefined;
-    const trigger = (fn, ref) => {
-      if (!soundEnabledRef.current) return;
-      const now = Date.now();
-      if (now - ref.current < 260) return;
-      ref.current = now;
-      fn();
-    };
-
-    const unsubscribe = stageProgress.on("change", (v) => {
-      // Gate 01 (Forest sliding double door)
-      if (!gate1OpenRef.current && v >= 0.05) {
-        gate1OpenRef.current = true;
-        trigger(playDoorOpen, lastOpenAtRef);
-      } else if (gate1OpenRef.current && v < 0.04) {
-        gate1OpenRef.current = false;
-        trigger(playDoorClose, lastCloseAtRef);
-      }
-
-      // Gate 02 (Jungle hinged double door)
-      if (!gate2OpenRef.current && v >= 0.59) {
-        gate2OpenRef.current = true;
-        trigger(playDoorOpen, lastOpenAtRef);
-      } else if (gate2OpenRef.current && v < 0.57) {
-        gate2OpenRef.current = false;
-        trigger(playDoorClose, lastCloseAtRef);
-      }
-    });
-
-    return unsubscribe;
-  }, [reducedMotion, stageProgress]);
-
-  const toggleSound = () => {
-    setSoundEnabled((prev) => {
-      const next = !prev;
-      if (next) unlockDoorAudio();
-      return next;
-    });
-  };
-
   const scrollToRegister = () => {
     document.getElementById("register")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -387,31 +318,6 @@ export default function ComingSoon4() {
         style={{ scaleX: reducedMotion ? 1 : smoothPageProgress, transformOrigin: "left" }}
         className="fixed left-0 right-0 top-[var(--site-header,63px)] z-50 h-[2px] bg-[#5c7a66] md:top-[var(--site-header,84px)]"
       />
-
-      {/* Minimal Sound Toggle */}
-      {!reducedMotion && (
-        <button
-          type="button"
-          onClick={toggleSound}
-          aria-label={soundEnabled ? "Mute door sound" : "Enable door sound"}
-          className="ui fixed bottom-5 right-5 z-50 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#eef2ec]/25 bg-[#1f3329]/85 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#eef2ec] shadow-[0_10px_28px_rgba(7,21,14,0.28)] backdrop-blur-md transition hover:bg-[#2c4739]"
-        >
-          {soundEnabled ? (
-            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M11 5L6 9H2v6h4l5 4V5z" />
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M11 5L6 9H2v6h4l5 4V5z" />
-              <line x1="23" y1="9" x2="17" y2="15" />
-              <line x1="17" y1="9" x2="23" y2="15" />
-            </svg>
-          )}
-          <span>{soundEnabled ? "Sound On" : "Muted"}</span>
-        </button>
-      )}
 
       {/* PINNED DOOR STAGE: Only First 2 Frames Animated -> Unpins Seamlessly into Pillars */}
       {reducedMotion ? (
@@ -447,15 +353,25 @@ export default function ComingSoon4() {
           </div>
         </section>
       ) : (
-        <section ref={stageRef} className="relative h-[340vh]">
+        <section ref={stageRef} className="relative h-[300vh] md:h-[340vh]">
           <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
-            {/* FRAME 1: Sliding Double-Door Forest Gate */}
+            {/* FRAME 1: Sliding Double-Door Forest Gate (full mossy text + kingfisher preserved on mobile) */}
             <DoorStage progress={smoothStage} openStart={0.02} openEnd={0.36} zIndex={30}>
-              <div className="relative h-full w-full bg-[#071b13]">
+              <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#071b13] pt-[var(--site-header,63px)] md:pt-0">
+                <img
+                  src={gateHero}
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-center opacity-70 blur-2xl md:hidden"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(7,27,19,0.75)_95%)] md:hidden"
+                />
                 <img
                   src={gateHero}
                   alt="Sunrise over a lush emerald forest valley with mossy stone letters spelling Coming Soon and a kingfisher in the foreground"
-                  className="h-full w-full object-cover object-center"
+                  className="relative z-10 aspect-[16/9] w-full object-cover object-center [mask-image:linear-gradient(to_bottom,transparent_0%,black_10%,black_90%,transparent_100%)] md:aspect-auto md:h-full md:[mask-image:none]"
                 />
               </div>
             </DoorStage>
@@ -468,27 +384,27 @@ export default function ComingSoon4() {
               revealRange={[0.04, 0.36]}
               zIndex={20}
             >
-              <section className="relative isolate flex h-full w-full items-center overflow-hidden bg-[#dbe1d8] px-5 pt-[var(--site-header,63px)] sm:px-8 md:pt-[var(--site-header,84px)] lg:px-12">
+              <section className="relative isolate flex h-full w-full items-center overflow-hidden bg-[#dbe1d8] px-6 pt-[var(--site-header,63px)] pb-6 sm:px-8 md:pt-[var(--site-header,84px)] md:pb-0 lg:px-12">
                 <img
                   src={jungleDoor}
                   alt=""
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-center"
                 />
-                <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(244,246,242,0.68)_0%,rgba(244,246,242,0.3)_46%,rgba(244,246,242,0.04)_76%)]" />
+                <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(244,246,242,0.78)_0%,rgba(244,246,242,0.42)_54%,rgba(244,246,242,0.08)_84%)]" />
                 <div className="mx-auto w-full max-w-[880px] text-center">
-                  <p className="ui inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.32em] text-[#5c7a66]">
-                    <span className="h-px w-8 bg-[#5c7a66]/60" />
+                  <p className="ui inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.28em] text-[#5c7a66] sm:tracking-[0.32em]">
+                    <span className="h-px w-6 bg-[#5c7a66]/60 sm:w-8" />
                     Coming Soon
-                    <span className="h-px w-8 bg-[#5c7a66]/60" />
+                    <span className="h-px w-6 bg-[#5c7a66]/60 sm:w-8" />
                   </p>
-                  <p className="ui mt-7 text-[11px] uppercase tracking-[0.4em] text-[#6b7d72]">
+                  <p className="ui mt-5 text-[10px] uppercase tracking-[0.36em] text-[#6b7d72] sm:mt-7 sm:text-[11px] sm:tracking-[0.4em]">
                     Codename
                   </p>
-                  <h1 className="poster-serif mt-3 text-[clamp(48px,7.4vw,104px)] font-normal leading-[0.95] tracking-[-0.035em] text-[#1a2b22]">
+                  <h1 className="poster-serif mt-2.5 text-[clamp(40px,11vw,104px)] font-normal leading-[0.95] tracking-[-0.035em] text-[#1a2b22] sm:mt-3 md:text-[clamp(48px,7.4vw,104px)]">
                     The Hidden <em className="italic text-[#5c7a66]">Forest.</em>
                   </h1>
-                  <p className="ui mx-auto mt-7 max-w-[460px] text-[15px] leading-[1.75] text-[#4d6055]">
+                  <p className="ui mx-auto mt-5 max-w-[330px] text-[14px] leading-[1.68] text-[#4d6055] sm:mt-7 sm:max-w-[460px] sm:text-[15px] sm:leading-[1.75]">
                     An upcoming forest-inspired residential project by{" "}
                     <span className="font-semibold text-[#1a2b22]">Swastik Realty Group</span>.
                   </p>
@@ -497,7 +413,7 @@ export default function ComingSoon4() {
                     onClick={scrollToRegister}
                     onMouseEnter={() => setCtaHovered(true)}
                     onMouseLeave={() => setCtaHovered(false)}
-                    className={`ui mt-9 inline-flex h-12 cursor-pointer items-center justify-center rounded-full px-9 text-center text-[11px] font-bold uppercase tracking-[0.22em] text-[#eef2ec] transition-colors ${ctaHovered ? "bg-[#2c4739]" : "bg-[#1f3329]"}`}
+                    className={`ui mt-7 inline-flex h-11 cursor-pointer items-center justify-center rounded-full px-7 text-center text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#eef2ec] transition-colors sm:mt-9 sm:h-12 sm:px-9 sm:text-[11px] sm:tracking-[0.22em] ${ctaHovered ? "bg-[#2c4739]" : "bg-[#1f3329]"}`}
                   >
                     Register Interest
                   </button>
@@ -508,30 +424,33 @@ export default function ComingSoon4() {
             {/* REVEALED BEHIND FRAME 2 -> Framed Cleanly Between the Open Jungle Doors */}
             <motion.section
               style={{ scale: pillarsScale, y: pillarsY, opacity: pillarsOpacity }}
-              className="absolute inset-0 z-10 flex h-full w-full items-center bg-[#f4f6f2] px-[20vw] pt-[var(--site-header,63px)] md:pt-[var(--site-header,84px)] lg:px-[22vw]"
+              className="absolute inset-0 z-10 flex h-full w-full items-center overflow-y-auto bg-[#f4f6f2] px-[13vw] pt-[calc(var(--site-header,63px)+16px)] pb-14 sm:px-[16vw] md:overflow-hidden md:px-[20vw] md:pt-[var(--site-header,84px)] md:pb-0 lg:px-[22vw]"
             >
-              <div className="mx-auto w-full max-w-[760px]">
-                <div className="mb-8 text-center sm:mb-12">
-                  <p className="ui inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.32em] text-[#5c7a66]">
-                    <span className="h-px w-8 bg-[#5c7a66]/50" />
+              <div className="mx-auto my-auto w-full max-w-[760px]">
+                <div className="mb-5 text-center sm:mb-9 md:mb-12">
+                  <p className="ui inline-flex items-center gap-2.5 text-[9.5px] font-bold uppercase tracking-[0.28em] text-[#5c7a66] sm:gap-3 sm:text-[10px] sm:tracking-[0.32em]">
+                    <span className="h-px w-6 bg-[#5c7a66]/50 sm:w-8" />
                     The Sanctuary
-                    <span className="h-px w-8 bg-[#5c7a66]/50" />
+                    <span className="h-px w-6 bg-[#5c7a66]/50 sm:w-8" />
                   </p>
-                  <h2 className="poster-serif mt-4 text-[clamp(28px,3.4vw,48px)] font-normal leading-[1.06] tracking-[-0.03em] text-[#1a2b22]">
+                  <h2 className="poster-serif mt-2.5 text-[clamp(24px,6.2vw,48px)] font-normal leading-[1.08] tracking-[-0.03em] text-[#1a2b22] sm:mt-4 md:text-[clamp(28px,3.4vw,48px)]">
                     Designed Around <em className="italic text-[#5c7a66]">Everyday Calm</em>
                   </h2>
                 </div>
 
-                <div className="grid gap-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[#1a2b22]/12">
+                <div className="grid gap-4 sm:gap-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[#1a2b22]/12">
                   {pillars.map((pillar) => (
-                    <div key={pillar.number} className="md:px-5 md:first:pl-0 md:last:pr-0 lg:px-6">
-                      <p className="ui text-[11px] font-bold tracking-[0.2em] text-[#5c7a66]">
+                    <div
+                      key={pillar.number}
+                      className="border-t border-[#1a2b22]/10 pt-3 first:border-t-0 first:pt-0 md:border-t-0 md:px-5 md:pt-0 md:first:pl-0 md:last:pr-0 lg:px-6"
+                    >
+                      <p className="ui text-[10px] font-bold tracking-[0.2em] text-[#5c7a66] sm:text-[11px]">
                         {pillar.number}
                       </p>
-                      <h3 className="poster-serif mt-2.5 text-[20px] leading-tight text-[#1a2b22] lg:text-[22px]">
+                      <h3 className="poster-serif mt-1 text-[18px] leading-tight text-[#1a2b22] sm:mt-2.5 sm:text-[20px] lg:text-[22px]">
                         {pillar.title}
                       </h3>
-                      <p className="ui mt-2 text-[13px] leading-[1.65] text-[#5a6b60]">
+                      <p className="ui mt-1 text-[12.5px] leading-[1.52] text-[#5a6b60] sm:mt-2 sm:text-[13px] sm:leading-[1.65]">
                         {pillar.text}
                       </p>
                     </div>
@@ -563,17 +482,17 @@ export default function ComingSoon4() {
       )}
 
       {/* SCROLLABLE: Forest Glimpse Gallery */}
-      <section className="bg-[#f4f6f2] px-5 pb-16 pt-6 sm:px-8 sm:pb-24 lg:px-12">
+      <section className="bg-[#f4f6f2] px-4 pt-4 pb-12 sm:px-8 sm:pt-6 sm:pb-24 lg:px-12">
         <div className="mx-auto max-w-[1280px]">
-          <div className="grid gap-5 md:grid-cols-[1.4fr_1fr]">
-            <div className="aspect-[16/10] overflow-hidden rounded-[24px] shadow-[0_20px_50px_rgba(26,43,34,0.1)]">
+          <div className="grid gap-4 sm:gap-5 md:grid-cols-[1.4fr_1fr]">
+            <div className="aspect-[16/10] overflow-hidden rounded-[18px] shadow-[0_20px_50px_rgba(26,43,34,0.1)] sm:rounded-[24px]">
               <img
                 src={forestValley}
                 alt="Sunrise over a misty forest valley with a kingfisher on a mossy branch"
                 className="h-full w-full object-cover object-[66%_center]"
               />
             </div>
-            <div className="aspect-[16/10] overflow-hidden rounded-[24px] shadow-[0_20px_50px_rgba(26,43,34,0.1)] md:aspect-auto">
+            <div className="aspect-[3/2] overflow-hidden rounded-[18px] shadow-[0_20px_50px_rgba(26,43,34,0.1)] sm:rounded-[24px] md:aspect-auto">
               <img
                 src={collageImage}
                 alt="The Hidden Forest collage of a kingfisher, forest trails, and a sealed letter"
@@ -587,19 +506,19 @@ export default function ComingSoon4() {
       {/* SCROLLABLE: Priority Access Registration */}
       <section
         id="register"
-        className="scroll-mt-[84px] bg-[#1f3329] px-5 py-20 sm:px-8 sm:py-24 lg:px-12"
+        className="scroll-mt-[var(--site-header,63px)] bg-[#1f3329] px-4 py-14 sm:px-8 sm:py-20 md:scroll-mt-[var(--site-header,84px)] lg:px-12 lg:py-24"
       >
-        <div className="mx-auto grid max-w-[1140px] items-center gap-12 lg:grid-cols-[1fr_440px] lg:gap-20">
-          <div>
+        <div className="mx-auto grid max-w-[1140px] items-center gap-8 sm:gap-12 lg:grid-cols-[1fr_440px] lg:gap-20">
+          <div className="text-center lg:text-left">
             <p className="ui text-[10px] font-bold uppercase tracking-[0.32em] text-[#a9c2b0]">
               Early Access
             </p>
-            <h2 className="poster-serif mt-4 text-[clamp(36px,4vw,58px)] font-normal leading-[1.02] tracking-[-0.03em] text-[#eef2ec]">
+            <h2 className="poster-serif mt-3 text-[clamp(32px,4vw,58px)] font-normal leading-[1.04] tracking-[-0.03em] text-[#eef2ec] sm:mt-4">
               Be the first to
               <br />
               <em className="italic text-[#c9dbc9]">step inside.</em>
             </h2>
-            <p className="ui mt-5 max-w-[400px] text-[15px] leading-[1.75] text-[#bccabf]">
+            <p className="ui mx-auto mt-4 max-w-[400px] text-[14px] leading-[1.7] text-[#bccabf] sm:mt-5 sm:text-[15px] sm:leading-[1.75] lg:mx-0">
               Register to receive project details, previews, and launch updates
               before anyone else.
             </p>

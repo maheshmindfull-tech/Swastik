@@ -118,15 +118,15 @@ export default function ComingSoonForm({
       id={id}
       onSubmit={onSubmit}
       noValidate
-      className={`poster-serif scroll-mt-[100px] px-7 py-8 sm:px-9 sm:py-9 ${theme.container} ${className}`}
+      className={`poster-serif scroll-mt-[100px] px-5 py-7 sm:px-9 sm:py-9 ${theme.container} ${className}`}
     >
       {heading ? (
-        <h2 className="mb-7 text-[clamp(28px,2.6vw,36px)] leading-[1.06] tracking-[-0.02em]">
+        <h2 className="mb-6 text-[clamp(26px,2.6vw,36px)] leading-[1.06] tracking-[-0.02em] sm:mb-7">
           {heading}
         </h2>
       ) : null}
       {subtitle ? (
-        <p className={`ui -mt-5 mb-7 text-[13px] ${theme.subtitle}`}>{subtitle}</p>
+        <p className={`ui -mt-4 mb-6 text-[13px] sm:-mt-5 sm:mb-7 ${theme.subtitle}`}>{subtitle}</p>
       ) : null}
 
       <label className={`ui block text-[10px] font-bold uppercase tracking-[0.18em] ${theme.label}`}>
@@ -137,14 +137,14 @@ export default function ComingSoonForm({
           value={form.name}
           onChange={update("name")}
           placeholder="Your full name"
-          className={`poster-serif block h-10 w-full border-0 border-b bg-transparent px-0 text-[15px] font-normal normal-case tracking-normal outline-none transition ${theme.input}`}
+          className={`poster-serif block h-10 w-full border-0 border-b bg-transparent px-0 text-[16px] font-normal normal-case tracking-normal outline-none transition sm:text-[15px] ${theme.input}`}
         />
       </label>
 
       <label className={`ui mt-5 block text-[10px] font-bold uppercase tracking-[0.18em] ${theme.label}`}>
         Mobile
         <span className={`flex items-end gap-2 border-b transition ${theme.mobileWrap}`}>
-          <span className={`pb-[9px] text-[15px] font-normal tracking-normal ${theme.prefix}`}>
+          <span className={`pb-[9px] text-[16px] font-normal tracking-normal sm:text-[15px] ${theme.prefix}`}>
             +91
           </span>
           <input
@@ -156,7 +156,7 @@ export default function ComingSoonForm({
             onChange={update("mobile")}
             placeholder="10-digit number"
             aria-label="Mobile number"
-            className={`poster-serif block h-10 min-w-0 flex-1 border-0 bg-transparent px-0 text-[15px] font-normal normal-case tracking-normal outline-none transition ${theme.input}`}
+            className={`poster-serif block h-10 min-w-0 flex-1 border-0 bg-transparent px-0 text-[16px] font-normal normal-case tracking-normal outline-none transition sm:text-[15px] ${theme.input}`}
           />
         </span>
       </label>
@@ -170,7 +170,7 @@ export default function ComingSoonForm({
           value={form.email}
           onChange={update("email")}
           placeholder="you@example.com"
-          className={`poster-serif block h-10 w-full border-0 border-b bg-transparent px-0 text-[15px] font-normal normal-case tracking-normal outline-none transition ${theme.input}`}
+          className={`poster-serif block h-10 w-full border-0 border-b bg-transparent px-0 text-[16px] font-normal normal-case tracking-normal outline-none transition sm:text-[15px] ${theme.input}`}
         />
       </label>
 
