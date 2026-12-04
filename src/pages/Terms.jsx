@@ -1,55 +1,51 @@
+import LegalPage from "../components/LegalPage";
 import useSeo from "../hooks/useSeo";
 import { termsSeo } from "../seo";
 
 const sections = [
   {
-    "title": "Swastik Realty Group",
-    "points": [
-      "is built on a simple yet powerful belief—real estate is not just about structures, but about stories.",
-      "For over 26 years, we have delivered thoughtfully designed residential and commercial spaces across Pune, guided by trust, transparency, and togetherness. What makes Swastik different is not just what we build, but how and why we build.",
-      "Every Swastik project reflects the lives, aspirations, and emotions of the people who inhabit it. From families finding comfort to businesses finding growth, our developments are designed to support meaningful living and long-term value.",
-      "We don't just shape skylines—we touch lives, nurture relationships, and turn aspirations into enduring legacies. It is built on a simple yet powerful belief—real estate is not just about structures, but about stories.",
-      "For over 26 years, we have delivered thoughtfully designed residential and commercial spaces across Pune, guided by trust, transparency, and togetherness. What makes Swastik different is not just what we build, but how and why we build.",
-      "Every Swastik project reflects the lives, aspirations, and emotions of the people who inhabit it. From families finding comfort to businesses finding growth, our developments are designed to support meaningful living and long-term value.",
-      "We don't just shape skylines—we touch lives, nurture relationships, and turn aspirations into enduring legacies.",
-      "Swastik Realty Group is built on a simple yet powerful belief—real estate is not just about structures, but about stories. For over 26 years, we have delivered thoughtfully designed residential and commercial spaces across Pune, guided by trust, transparency, and togetherness. What makes Swastik different is not just what we build, but how and why we build.",
-      "Every Swastik project reflects the lives, aspirations, and emotions of the people who inhabit it. From families finding comfort to businesses finding growth, our developments are designed to support meaningful living and long-term value. We don’t just shape skylines—we touch lives, nurture relationships, and turn aspirations into enduring legacies.",
-      "For over 26 years, we have delivered thoughtfully designed residential and commercial spaces across Pune, guided by trust, transparency, and togetherness. What makes Swastik different is not just what we build, but how and why we build.",
-      "Every Swastik project reflects the lives, aspirations, and emotions of the people who inhabit it. From families finding comfort to businesses finding growth, our developments are designed to support meaningful living and long-term value.",
-      "We don’t just shape skylines—we touch lives, nurture relationships, and turn aspirations into enduring legacies. It is built on a simple yet powerful belief—real estate is not just about structures, but about stories.",
-      "For over 26 years, we have delivered thoughtfully designed residential and commercial spaces across Pune, guided by trust, transparency, and togetherness. What makes Swastik different is not just what we build, but how and why we build.",
-      "Every Swastik project reflects the lives, aspirations, and emotions of the people who inhabit it. From families finding comfort to businesses finding growth, our developments are designed to support meaningful living and long-term value.",
-      "We don’t just shape skylines—we touch lives, nurture relationships, and turn aspirations into enduring legacies.",
-      "Swastik Realty Group is built on a simple yet powerful belief—real estate is not just about structures, but about stories. For over 26 years, we have delivered thoughtfully designed residential and commercial spaces across Pune, guided by trust, transparency, and togetherness. What makes Swastik different is not just what we build, but how and why we build.",
-      "Every Swastik project reflects the lives, aspirations, and emotions of the people who inhabit it. From families finding comfort to businesses finding growth, our developments are designed to support meaningful living and long-term value. We don’t just shape skylines—we touch lives, nurture relationships, and turn aspirations into enduring legacies."
-    ]
-  }
+    title: "Acceptance of Terms",
+    body: "By accessing or using https://swastikrealtygroup.com, you agree to be bound by these Terms & Conditions along with our Privacy Policy and Disclaimer. If you do not agree with any part of these terms, please discontinue using the website.",
+  },
+  {
+    title: "Permitted Use of Website",
+    points: [
+      "You agree to use this website solely for lawful personal or prospective homebuyer enquiries.",
+      "You must not attempt to disrupt website availability, bypass security or rate limits, scrape automated data, or submit false, misleading, or unauthorized contact details.",
+      "By submitting an enquiry form, you confirm that the contact information provided belongs to you and is accurate.",
+    ],
+  },
+  {
+    title: "Intellectual Property Rights",
+    body: "All trademarks, brand logos, project names, photographs, videos, floor plans, architectural artwork, text, and code on this website are the property of Swastik Realty Group or its licensors. No content may be copied, reproduced, republished, or used for commercial marketing without prior written permission from Swastik Realty Group.",
+  },
+  {
+    title: "Project Specifications, Availability & Pricing",
+    body: "Unit availability, configurations, amenities, specifications, and pricing displayed or discussed via enquiry are subject to revision without prior notice and are confirmed only at the time of formal allotment and execution of the Agreement for Sale.",
+  },
+  {
+    title: "Enquiries & Channel Partners",
+    body: "Enquiries submitted through our official website forms are handled directly by Swastik Realty Group's authorized sales and CRM teams. Swastik Realty Group is not responsible for unauthorized representations or promises made by unverified third parties.",
+  },
+  {
+    title: "Indemnity & Limitation of Liability",
+    body: "To the maximum extent permitted by law, Swastik Realty Group provides this website on an 'as is' and 'as available' basis and disclaims all implied warranties. You agree to indemnify Swastik Realty Group against claims arising from your misuse of the website or violation of these terms.",
+  },
+  {
+    title: "Governing Law & Jurisdiction",
+    body: "These Terms & Conditions are governed by the laws of India. Any disputes arising out of or in connection with the use of this website shall be subject to the exclusive jurisdiction of the competent courts in Pune / Pimpri-Chinchwad, Maharashtra.",
+  },
 ];
 
 export default function TermsandConditions() {
   useSeo(termsSeo);
 
   return (
-    <div>
-      <div className="mt-13 flex flex-col gap-4 bg-[#6A2915] px-6 py-14 text-white sm:mt-14 md:mt-15 md:px-20 lg:mt-22 xl:mt-15">
-        <h1 className="text-4xl">Terms and Conditions</h1>
-        <div className="h-1 w-60 rounded-full bg-[#D9D9D9]" />
-        <p>Build your future with Swastik</p>
-      </div>
-      <div className="min-h-screen bg-[#f4f1ea]">
-        <div className="flex flex-col gap-4 px-6 py-14 md:px-20">
-          {sections.map((section, index) => (
-            <div key={index} className="mb-10">
-              <h2 className="mb-3 text-xl font-semibold text-gray-800">{section.title}</h2>
-              <ul className="list-disc space-y-2 pl-7 text-lg leading-relaxed text-gray-700">
-                {section.points.map((point, pointIndex) => (
-                  <li key={pointIndex}>{point}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+    <LegalPage
+      title="Terms & Conditions"
+      subtitle="Terms governing access to and use of the Swastik Realty Group website, project materials, and online enquiry forms."
+      sections={sections}
+      activePath="/terms-and-conditions"
+    />
   );
 }

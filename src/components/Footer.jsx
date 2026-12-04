@@ -149,7 +149,7 @@ export default function Footer() {
             </Link>
           </div>
           <div className="uppercase tracking-widest font-light">
-            ©2000 – 2025 Swastik Realty. ALL RIGHTS RESERVED
+            ©2000 – 2026 Swastik Realty. ALL RIGHTS RESERVED
           </div>
         </div>
       </div>
